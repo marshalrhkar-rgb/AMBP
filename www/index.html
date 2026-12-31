@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arkar's Myanmar Business Pro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f8;color:#202c3b;font-family:Arial,sans-serif}
+header{background:#173b68;color:white;padding:18px 16px}
+header h2{margin:0 0 4px;font-size:20px}
+nav{display:flex;overflow-x:auto;background:white;padding:8px;gap:6px;position:sticky;top:0;z-index:5;box-shadow:0 2px 5px #0000000d}
+nav button{white-space:nowrap;border:0;padding:10px 12px;background:#e9eef5;border-radius:8px;font-size:14px}
+nav button.active{background:#173b68;color:white;font-weight:bold}
+main{max-width:750px;margin:auto;padding:12px}
+.page{display:none}.page.active{display:block}
+.card{background:white;padding:15px;border-radius:12px;margin-bottom:12px;box-shadow:0 2px 7px #0000000b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select{width:100%;padding:11px;margin:5px 0 11px;border:1px solid #ccd4df;border-radius:8px;font-size:15px;background:white}
+label{font-size:13px;font-weight:bold;color:#334155}
+button{cursor:pointer}
+.btn{width:100%;border:0;padding:12px;background:#173b68;color:white;border-radius:8px;font-size:15px;font-weight:bold}
+.btn-sub{width:100%;border:0;padding:10px;background:#2b6cb0;color:white;border-radius:8px;font-size:14px;margin-top:6px}
+.btn-green{background:#16834a}
+.btn-danger{background:#d33b3b;color:white}
+.small{border:0;padding:6px 10px;background:#e9eef5;border-radius:6px;margin:4px 3px 0 0;font-size:13px}
+.green{color:#16834a}.red{color:#d33b3b}.blue{color:#173b68}
+.muted{color:#64748b;font-size:12px}
+.item{padding:12px 0;border-bottom:1px solid #eee}
+.item:last-child{border:0}
+.amount{float:right;font-weight:bold}
+h3{margin:0 0 10px;font-size:17px}
+.badge{display:inline-block;padding:2px 7px;border-radius:6px;font-size:11px;background:#e9eef5;margin-left:4px}
+.badge.paid{background:#dcfce7;color:#166534}
+.badge.unpaid{background:#fee2e2;color:#991b1b}
+@media print{
+  header,nav,.no-print{display:none!important}
+  body{background:white}
+  .card{box-shadow:none;border:1px solid #ddd}
+}
+</style>
+</head>
+<body>
+<header>
+<h2>Arkar's MYANMAR BUSINESS PRO</h2>
+<div class="muted" style="color:#dce7f5">Multi-Business Management System</div>
+</header>
+<nav>
+<button class="active" onclick="page('home',this)">ပင်မ</button>
+<button onclick="page('business',this)">လုပ်ငန်း</button>
+<button onclick="page('money',this)">ငွေစာရင်း</button>
+<button onclick="page('debt',this)">အကြွေး</button>
+<button onclick="page('staff',this)">ဝန်ထမ်း</button>
+<button onclick="page('payroll',this)">လစာ</button>
+<button onclick="page('report',this)">Report</button>
+</nav>
+<main>
+
+<!-- HOME -->
+<section id="home" class="page active">
+<div class="card">
+<label>စာရင်းကြည့်ရန်</label>
+<select id="homeFilter" onchange="render()">
+<option value="all">လုပ်ငန်းအားလုံး</option>
+</select>
+</div>
+<div class="grid">
+<div class="card">
+<div class="muted">စုစုပေါင်း ဝင်ငွေ</div>
+<h3 class="green" id="totalIncome" style="margin:6px 0 0">0 Ks</h3>
+</div>
+<div class="card">
+<div class="muted">စုစုပေါင်း ထွက်ငွေ</div>
+<h3 class="red" id="totalExpense" style="margin:6px 0 0">0 Ks</h3>
+</div>
+</div>
+<div class="card">
+<div class="muted">အသားတင် အမြတ် / အရှုံး</div>
+<h2 id="totalProfit" style="margin:6px 0 0">0 Ks</h2>
+</div>
+<div class="grid">
+<div class="card">
+<div class="muted">ရရန်ရှိအကြွေး</div>
+<strong class="blue" id="totalReceive">0 Ks</strong>
+</div>
+<div class="card">
+<div class="muted">ပေးရန်ရှိအကြွေး</div>
+<strong class="red" id="totalPay">0 Ks</strong>
+</div>
+</div>
+<div class="card">
+<h3>လုပ်ငန်းအကျဉ်းချုပ်</h3>
+<div id="businessSummary"></div>
+</div>
+</section>
+
+<!-- BUSINESS -->
+<section id="business" class="page">
+<div class="card">
+<h3>လုပ်ငန်းအသစ်ထည့်ရန်</h3>
+<label>လုပ်ငန်းအမည်</label>
+<input id="bName" placeholder="ဥပမာ - ကြက်မွေးမြူရေး">
+<label>လုပ်ငန်းအမျိုးအစား</label>
+<select id="bType">
+<option>မွေးမြူရေး</option>
+<option>ကုန်စုံဆိုင်</option>
+<option>အရောင်းအဝယ်</option>
+<option>ထုတ်လုပ်ရေး</option>
+<option>စားသောက်ဆိုင်</option>
+<option>အခြား</option>
+</select>
+<button class="btn" onclick="addBusiness()">လုပ်ငန်းသိမ်းမည်</button>
+</div>
+<div class="card">
+<h3>လုပ်ငန်းစာရင်း</h3>
+<div id="businessList"></div>
+</div>
+</section>
+
+<!-- MONEY -->
+<section id="money" class="page">
+<div class="card">
+<h3 id="moneyFormTitle">ဝင်ငွေ / ထွက်ငွေ ထည့်ရန်</h3>
+<input type="hidden" id="editMoneyId" value="">
+<label>လုပ်ငန်းရွေးပါ</label>
+<select id="mBusiness"></select>
+<label>စာရင်းအမျိုးအစား</label>
+<select id="mType">
+<option value="income">ဝင်ငွေ</option>
+<option value="expense">ထွက်ငွေ</option>
+</select>
+<label>ငွေပမာဏ (ကျပ်)</label>
+<input id="mAmount" type="number" min="1" placeholder="50000">
+<label>အကြောင်းအရာ</label>
+<input id="mNote" placeholder="ပစ္စည်းရောင်းရငွေ">
+<label>ရက်စွဲ</label>
+<input id="mDate" type="date">
+<button class="btn" onclick="addMoney()" id="moneySaveBtn">စာရင်းသိမ်းမည်</button>
+<button class="btn-sub" id="moneyCancelBtn" style="display:none;background:#64748b" onclick="cancelEditMoney()">ပြင်ဆင်မှုပယ်ဖျက်မည်</button>
+</div>
+<div class="card">
+<h3>စာရင်းမှတ်တမ်း</h3>
+<div class="grid">
+  <select id="mFilterBiz" onchange="renderMoneyList()"><option value="all">လုပ်ငန်းအားလုံး</option></select>
+  <input id="mSearch" placeholder="အကြောင်းအရာ ရှာရန်..." oninput="renderMoneyList()">
+</div>
+<div id="moneyList"></div>
+</div>
+</section>
+
+<!-- DEBT -->
+<section id="debt" class="page">
+<div class="card">
+<h3>အကြွေးစာရင်း ထည့်ရန်</h3>
+<label>လုပ်ငန်း</label>
+<select id="dBusiness"></select>
+<label>အကြွေးအမျိုးအစား</label>
+<select id="dType">
+<option value="receive">ရရန်ရှိ</option>
+<option value="pay">ပေးရန်ရှိ</option>
+</select>
+<label>အမည်</label>
+<input id="dPerson" placeholder="အမည်">
+<label>ငွေပမာဏ</label>
+<input id="dAmount" type="number" min="1">
+<label>မှတ်ချက်</label>
+<input id="dNote">
+<button class="btn" onclick="addDebt()">အကြွေးသိမ်းမည်</button>
+</div>
+<div class="card">
+<h3>အကြွေးမှတ်တမ်း</h3>
+<input id="dSearch" placeholder="အမည် (သို့) မှတ်ချက် ရှာရန်..." oninput="renderDebtList()">
+<div id="debtList"></div>
+</div>
+</section>
+
+<!-- STAFF -->
+<section id="staff" class="page">
+<div class="card">
+<h3>ဝန်ထမ်းအသစ်ထည့်ရန်</h3>
+<label>လုပ်ငန်း</label>
+<select id="sBusiness"></select>
+<label>ဝန်ထမ်းအမည်</label>
+<input id="sName" placeholder="အမည်">
+<label>ရာထူး</label>
+<input id="sPosition" placeholder="ရာထူး">
+<label>ဖုန်း</label>
+<input id="sPhone" placeholder="ဖုန်းနံပါတ်">
+<label>လစာပုံစံ</label>
+<select id="sType" onchange="staffRateLabel()">
+<option value="monthly">လစဉ်လစာ</option>
+<option value="daily">နေ့စားလစာ</option>
+<option value="piece">အလုပ်အလိုက်လစာ</option>
+</select>
+<label id="sRateLabel">လစဉ်သတ်မှတ်လစာ (ကျပ်)</label>
+<input id="sRate" type="number" min="0" placeholder="300000">
+<button class="btn" onclick="addStaff()">ဝန်ထမ်းသိမ်းမည်</button>
+</div>
+<div class="card">
+<h3>ဝန်ထမ်းစာရင်း</h3>
+<div id="staffList"></div>
+</div>
+</section>
+
+<!-- PAYROLL -->
+<section id="payroll" class="page">
+<div class="card">
+<h3>လစာတွက်ချက်ရန်</h3>
+<label>လုပ်ငန်း</label>
+<select id="pBusiness" onchange="loadStaffOptions()"></select>
+<label>ဝန်ထမ်း</label>
+<select id="pStaff" onchange="updateQuantityLabel()"></select>
+<label>လစာပေးသည့်လ</label>
+<input id="pMonth" type="month">
+<div id="quantityArea">
+<label id="quantityLabel">အလုပ်လုပ်ရက်</label>
+<input id="pQuantity" type="number" min="0" placeholder="ဥပမာ - 26">
+</div>
+<div class="grid">
+  <div>
+    <label>အပိုဆုကြေး (ကျပ်)</label>
+    <input id="pBonus" type="number" min="0" value="0">
+  </div>
+  <div>
+    <label>ဖြတ်တောက်ငွေ (ကျပ်)</label>
+    <input id="pDeduction" type="number" min="0" value="0">
+  </div>
+</div>
+<label>ကြိုတင်ထုတ်ထားငွေ (ကျပ်)</label>
+<input id="pAdvance" type="number" min="0" value="0">
+<button class="btn" onclick="calculateSalary()">လစာတွက်မည်</button>
+<div id="salaryPreview"></div>
+</div>
+<div class="card">
+<h3>လစာမှတ်တမ်း</h3>
+<div id="payrollList"></div>
+</div>
+</section>
+
+<!-- REPORT -->
+<section id="report" class="page">
+<div class="card">
+<h3>လုပ်ငန်း Report</h3>
+<div class="no-print">
+<label>လုပ်ငန်းရွေးပါ</label>
+<select id="rBusiness" onchange="renderReport()">
+<option value="all">အားလုံး</option>
+</select>
+<label>ကာလ</label>
+<select id="rPeriod" onchange="toggleCustomDate();renderReport()">
+<option value="day">ယနေ့</option>
+<option value="month">ယခုလ</option>
+<option value="year">ယခုနှစ်</option>
+<option value="custom">စိတ်ကြိုက်ရက်စွဲ</option>
+<option value="all">အားလုံး</option>
+</select>
+<div id="customDateArea" class="grid" style="display:none">
+  <div><label>မှ (Start)</label><input type="date" id="rStart" onchange="renderReport()"></div>
+  <div><label>ထိ (End)</label><input type="date" id="rEnd" onchange="renderReport()"></div>
+</div>
+</div>
+<div id="reportContent"></div>
+<div class="no-print" style="margin-top:12px">
+  <button class="btn-sub btn-green" onclick="exportCSV()">Excel (CSV) ဖိုင်ထုတ်မည်</button>
+  <button class="btn-sub" onclick="window.print()">Print / PDF သိမ်းမည်</button>
+</div>
+</div>
+
+<div class="card no-print">
+<h3>ဒေတာ Backup / Restore</h3>
+<p class="muted">ဖုန်းပြောင်းလျှင် သို့မဟုတ် Browser ရှင်းလျှင် ဒေတာမပျောက်စေရန် မကြာခဏ Backup ထုတ်ထားပါ။</p>
+<button class="btn" onclick="backup()">Backup ထုတ်မည် (.json)</button>
+<br><br>
+<input type="file" id="restoreFile" accept=".json">
+<button class="btn" style="background:#334155" onclick="restore()">Backup ပြန်ထည့်မည်</button>
+</div>
+</section>
+
+</main>
+
+<script>
+const KEY='myanmar_business_pro_v2';
+let data={businesses:[],transactions:[],debts:[],staff:[],payroll:[]};
+let preview=null;
+
+function today(){ return new Date().toLocaleDateString('en-CA'); }
+function money(n){ return Number(n||0).toLocaleString('en-US')+' Ks'; }
+function esc(s){
+  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY)||'{}');
+    for(const k of Object.keys(data)){ if(Array.isArray(d[k])) data[k]=d[k]; }
+  }catch(e){ alert('ဒေတာဖတ်ရာတွင် ပြဿနာရှိနေပါသည်။'); }
+}
+function save(){
+  try{ localStorage.setItem(KEY,JSON.stringify(data)); render(); }
+  catch(e){ alert('ဖုန်းသိမ်းဆည်းနိုင်သော နေရာမလုံလောက်ပါ။ Backup ထုတ်ပါ။'); }
+}
+function page(id,btn){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+function options(id,all=false){
+  const el=document.getElementById(id);
+  const old=el.value;
+  el.innerHTML=(all?'<option value="all">အားလုံး</option>':'')+
+    data.businesses.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');
+  if([...el.options].some(o=>o.value===old)) el.value=old;
+}
+function businessName(id){
+  return data.businesses.find(b=>b.id===id)?.name||'လုပ်ငန်းမရှိ';
+}
+
+/* BUSINESS */
+function addBusiness(){
+  const name=document.getElementById('bName').value.trim();
+  if(!name){ alert('လုပ်ငန်းအမည်ထည့်ပါ။'); return; }
+  if(data.businesses.some(b=>b.name.toLowerCase()===name.toLowerCase())){
+    alert('ဒီလုပ်ငန်းအမည် ရှိပြီးသားပါ။'); return;
+  }
+  data.businesses.push({id:String(Date.now()),name,type:document.getElementById('bType').value});
+  document.getElementById('bName').value='';
+  save(); alert('လုပ်ငန်းအသစ် သိမ်းပြီးပါပြီ။');
+}
+function removeBusiness(id){
+  if(data.transactions.some(x=>x.business===id)||data.debts.some(x=>x.business===id)||data.staff.some(x=>x.business===id)||data.payroll.some(x=>x.business===id)){
+    alert('ဒီလုပ်ငန်းမှာ စာရင်းများရှိနေပါသေးတယ်။ စာရင်းများကို အရင်စီမံပါ။'); return;
+  }
+  if(confirm('လုပ်ငန်းဖျက်မှာ သေချာပါသလား။')){
+    data.businesses=data.businesses.filter(x=>x.id!==id); save();
+  }
+}
+
+/* MONEY */
+function addMoney(){
+  const editId=document.getElementById('editMoneyId').value;
+  const business=document.getElementById('mBusiness').value;
+  const amount=Number(document.getElementById('mAmount').value);
+  const date=document.getElementById('mDate').value;
+  const type=document.getElementById('mType').value;
+  const note=document.getElementById('mNote').value.trim();
+  if(!business||!Number.isFinite(amount)||amount<=0||!date){
+    alert('လုပ်ငန်း၊ ငွေပမာဏနှင့် ရက်စွဲ မှန်ကန်စွာထည့်ပါ။'); return;
+  }
+  if(editId){
+    const tx=data.transactions.find(x=>x.id===editId);
+    if(tx){ tx.business=business; tx.type=type; tx.amount=amount; tx.date=date; tx.note=note; }
+    cancelEditMoney();
+  }else{
+    data.transactions.push({id:String(Date.now()),business,type,amount,date,note});
+    document.getElementById('mAmount').value='';
+    document.getElementById('mNote').value='';
+  }
+  save(); alert(editId?'စာရင်းပြင်ဆင်ပြီးပါပြီ။':'စာရင်းသိမ်းပြီးပါပြီ။');
+}
+function editMoney(id){
+  const tx=data.transactions.find(x=>x.id===id);
+  if(!tx) return;
+  document.getElementById('editMoneyId').value=tx.id;
+  document.getElementById('mBusiness').value=tx.business;
+  document.getElementById('mType').value=tx.type;
+  document.getElementById('mAmount').value=tx.amount;
+  document.getElementById('mNote').value=tx.note;
+  document.getElementById('mDate').value=tx.date;
+  document.getElementById('moneyFormTitle').textContent='ငွေစာရင်း ပြင်ဆင်ရန်';
+  document.getElementById('moneySaveBtn').textContent='ပြင်ဆင်ချက်သိမ်းမည်';
+  document.getElementById('moneyCancelBtn').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function cancelEditMoney(){
+  document.getElementById('editMoneyId').value='';
+  document.getElementById('mAmount').value='';
+  document.getElementById('mNote').value='';
+  document.getElementById('mDate').value=today();
+  document.getElementById('moneyFormTitle').textContent='ဝင်ငွေ / ထွက်ငွေ ထည့်ရန်';
+  document.getElementById('moneySaveBtn').textContent='စာရင်းသိမ်းမည်';
+  document.getElementById('moneyCancelBtn').style.display='none';
+}
+
+/* DEBT */
+function addDebt(){
+  const business=document.getElementById('dBusiness').value;
+  const person=document.getElementById('dPerson').value.trim();
+  const amount=Number(document.getElementById('dAmount').value);
+  if(!business||!person||!Number.isFinite(amount)||amount<=0){
+    alert('လိုအပ်သော အချက်အလက်များ ဖြည့်ပါ။'); return;
+  }
+  data.debts.push({
+    id:String(Date.now()),business,person,amount,paid:0,
+    type:document.getElementById('dType').value,note:document.getElementById('dNote').value.trim()
+  });
+  document.getElementById('dPerson').value='';
+  document.getElementById('dAmount').value='';
+  document.getElementById('dNote').value='';
+  save();
+}
+function settleDebt(id){
+  const d=data.debts.find(x=>x.id===id);
+  if(!d) return;
+  const remaining=d.amount-d.paid;
+  const v=Number(prompt('ဆပ်ငွေ / လက်ခံငွေ ထည့်ပါ။ ကျန်ငွေ '+money(remaining),remaining));
+  if(!Number.isFinite(v)||v<=0||v>remaining) return;
+  d.paid+=v;
+  data.transactions.push({
+    id:String(Date.now()),business:d.business,
+    type:d.type==='receive'?'income':'expense',
+    amount:v,date:today(),note:'အကြွေး '+(d.type==='receive'?'လက်ခံ':'ဆပ်')+' - '+d.person
+  });
+  save();
+}
+
+/* STAFF & PAYROLL */
+function staffRateLabel(){
+  const t=document.getElementById('sType').value;
+  document.getElementById('sRateLabel').textContent=
+    t==='monthly'?'လစဉ်သတ်မှတ်လစာ (ကျပ်)':t==='daily'?'တစ်ရက်လစာ (ကျပ်)':'တစ်ခုချင်း / တစ်လုပ်အားခ (ကျပ်)';
+}
+function addStaff(){
+  const business=document.getElementById('sBusiness').value;
+  const name=document.getElementById('sName').value.trim();
+  const rate=Number(document.getElementById('sRate').value);
+  if(!business||!name||!Number.isFinite(rate)||rate<=0){
+    alert('ဝန်ထမ်းအချက်အလက် ပြည့်စုံစွာထည့်ပါ။'); return;
+  }
+  data.staff.push({
+    id:String(Date.now()),business,name,
+    position:document.getElementById('sPosition').value.trim(),
+    phone:document.getElementById('sPhone').value.trim(),
+    type:document.getElementById('sType').value,rate
+  });
+  ['sName','sPosition','sPhone','sRate'].forEach(id=>document.getElementById(id).value='');
+  save(); alert('ဝန်ထမ်းစာရင်းသိမ်းပြီးပါပြီ။');
+}
+function loadStaffOptions(){
+  const b=document.getElementById('pBusiness').value;
+  const el=document.getElementById('pStaff');
+  el.innerHTML=data.staff.filter(s=>s.business===b)
+    .map(s=>`<option value="${s.id}">${esc(s.name)} (${s.type==='monthly'?'လစဉ်':s.type==='daily'?'နေ့စား':'အလုပ်အလိုက်'})</option>`).join('');
+  updateQuantityLabel();
+}
+function updateQuantityLabel(){
+  const s=data.staff.find(x=>x.id===document.getElementById('pStaff').value);
+  const area=document.getElementById('quantityArea');
+  if(!s){ area.style.display='none'; return; }
+  area.style.display='block';
+  document.getElementById('quantityLabel').textContent=
+    s.type==='daily'?'အလုပ်လုပ်ရက်':s.type==='piece'?'အလုပ်အရေအတွက်':'လစဉ်လစာတွက်ရန် (မဖြည့်လည်းရ)';
+  document.getElementById('pQuantity').placeholder=
+    s.type==='daily'?'ဥပမာ - 26':s.type==='piece'?'ဥပမာ - 100':'လစဉ်သတ်မှတ်လစာ';
+}
+function calculateSalary(){
+  const s=data.staff.find(x=>x.id===document.getElementById('pStaff').value);
+  const month=document.getElementById('pMonth').value;
+  if(!s||!month){ alert('လုပ်ငန်း၊ ဝန်ထမ်းနှင့် လစာပေးမည့်လ ရွေးပါ။'); return; }
+  const q=Number(document.getElementById('pQuantity').value||0);
+  if(s.type!=='monthly'&&q<=0){ alert('အလုပ်လုပ်ရက် သို့မဟုတ် အလုပ်အရေအတွက်ထည့်ပါ။'); return; }
+  const base=s.type==='monthly'?s.rate:s.rate*q;
+  const bonus=Number(document.getElementById('pBonus').value||0);
+  const deduction=Number(document.getElementById('pDeduction').value||0);
+  const advance=Number(document.getElementById('pAdvance').value||0);
+  const net=base+bonus-deduction-advance;
+  if(net<0){ alert('တွက်ချက်ထားသော အသားတင်လစာ အနုတ်မဖြစ်ရပါ။'); return; }
+  if(data.payroll.some(x=>x.staff===s.id&&x.month===month)){
+    alert('ဒီဝန်ထမ်းအတွက် ဒီလ လစာစာရင်း ရှိပြီးသားပါ။'); return;
+  }
+  preview={id:String(Date.now()),business:s.business,staff:s.id,name:s.name,month,type:s.type,quantity:q,rate:s.rate,base,bonus,deduction,advance,net,paid:false};
+  document.getElementById('salaryPreview').innerHTML=`
+    <hr><h3>လစာတွက်ချက်မှု</h3>
+    <p>အခြေခံလစာ: ${money(base)}</p>
+    <p>အပိုဆု: ${money(bonus)}</p>
+    <p>ဖြတ်တောက်ငွေ: ${money(deduction)}</p>
+    <p>ကြိုတင်ထုတ်ငွေ: ${money(advance)}</p>
+    <h3 class="green">ပေးရန်ကျန်လစာ: ${money(net)}</h3>
+    <button class="btn" onclick="savePayroll()">လစာစာရင်းသိမ်းမည်</button>`;
+}
+function savePayroll(){
+  if(!preview) return;
+  data.payroll.push(preview); preview=null;
+  document.getElementById('salaryPreview').innerHTML='';
+  ['pQuantity','pBonus','pDeduction','pAdvance'].forEach(id=>document.getElementById(id).value=id==='pQuantity'?'':'0');
+  save(); alert('လစာစာရင်းသိမ်းပြီးပါပြီ။');
+}
+function paySalary(id){
+  const p=data.payroll.find(x=>x.id===id);
+  if(!p||p.paid) return;
+  if(!confirm(p.name+' အတွက် '+money(p.net)+' လစာ ပေးချေမှာ သေချာပါသလား။')) return;
+  p.paid=true; p.paidDate=today();
+  data.transactions.push({
+    id:'salary-'+p.id,business:p.business,type:'expense',
+    amount:p.net,date:today(),note:'ဝန်ထမ်းလစာ - '+p.name+' ('+p.month+')',salaryId:p.id
+  });
+  save(); alert('လစာပေးချေမှု မှတ်တမ်းတင်ပြီးပါပြီ။');
+}
+
+function removeItem(key,id){
+  if(!confirm('ဒီမှတ်တမ်းကို ဖျက်မှာ သေချာပါသလား။')) return;
+  if(key==='transactions'){
+    const tx=data.transactions.find(x=>x.id===id);
+    if(tx?.salaryId){ const p=data.payroll.find(x=>x.id===tx.salaryId); if(p) p.paid=false; }
+  }
+  data[key]=data[key].filter(x=>x.id!==id);
+  save();
+}
+function totals(items){
+  let income=0,expense=0;
+  items.forEach(x=>x.type==='income'?income+=x.amount:expense+=x.amount);
+  return {income,expense,profit:income-expense};
+}
+
+/* RENDER */
+function render(){
+  ['homeFilter','mBusiness','mFilterBiz','dBusiness','sBusiness','pBusiness','rBusiness'].forEach(id=>{
+    options(id,id==='homeFilter'||id==='rBusiness'||id==='mFilterBiz');
+  });
+  loadStaffOptions();
+
+  const filter=do
